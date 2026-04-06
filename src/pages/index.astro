@@ -1,0 +1,10 @@
+---
+import Layout from '../layouts/Layout.astro';
+import '../styles/global.css';
+import { AuthSimulator } from '../components/auth/AuthSimulator';
+---
+<Layout title="FoodBridge — Login">
+  <div id="app">
+    <AuthSimulator client:only="react" />
+  </div>
+</Layout>

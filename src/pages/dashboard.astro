@@ -1,0 +1,10 @@
+---
+import Layout from '../layouts/Layout.astro';
+import '../styles/global.css';
+import { DashboardLayout } from '../components/dashboard/DashboardLayout';
+---
+<Layout title="FoodBridge — Dashboard">
+  <div id="app">
+    <DashboardLayout client:only="react" />
+  </div>
+</Layout>

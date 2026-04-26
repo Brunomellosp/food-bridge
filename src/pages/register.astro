@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/Layout.astro';
+import '../styles/global.css';
+import { RegisterForm } from '../components/auth/RegisterForm';
+---
+
+<Layout title="FoodBridge — Criar conta">
+  <div id="app" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 via-white to-emerald-50 relative overflow-hidden py-12">
+    {/* Background decorative elements */}
+    <div class="absolute top-1/4 left-0 w-[500px] h-[500px] bg-green-200/20 rounded-full blur-3xl" />
+    <div class="absolute bottom-0 right-0 w-[600px] h-[600px] bg-emerald-200/20 rounded-full blur-3xl" />
+    <div class="absolute inset-0 opacity-[0.03]" style="background-image: radial-gradient(circle, #0f172a 1px, transparent 1px); background-size: 32px 32px" />
+
+    <RegisterForm client:only="react" />
+  </div>
+</Layout>

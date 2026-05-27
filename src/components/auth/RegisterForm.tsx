@@ -4,36 +4,13 @@ import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import { useFoodBridgeStore } from '@/store/useFoodBridgeStore';
 import type { UserRole } from '@/data/mockDb';
+import { donorCategories, ngoCategories } from '@/data/categories';
 import { AnimatedGradient } from '@/components/ui/AnimatedGradient';
 import { ErrorMessage } from './ErrorMessage';
 import 'leaflet/dist/leaflet.css';
 import { faker } from '@faker-js/faker';
 
 const API_BASE_URL = import.meta.env.PUBLIC_API_BASE_URL || 'http://localhost:8080';
-
-const donorCategories = [
-  { value: 'SUPERMERCADO', label: 'Supermercado' },
-  { value: 'RESTAURANTE', label: 'Restaurante' },
-  { value: 'PADARIA', label: 'Padaria' },
-  { value: 'HOTEL', label: 'Hotel' },
-  { value: 'DISTRIBUIDORA', label: 'Distribuidora' },
-  { value: 'HORTIFRUTI', label: 'Hortifruti' },
-  { value: 'INDUSTRIA', label: 'Indústria' },
-  { value: 'BUFFET', label: 'Buffet' },
-  { value: 'MERCADINHO', label: 'Mercadinho' },
-  { value: 'PRODUTOR_RURAL', label: 'Produtor Rural' },
-];
-
-const ngoCategories = [
-  { value: 'ABRIGO', label: 'Abrigo' },
-  { value: 'BANCO_DE_ALIMENTOS', label: 'Banco de Alimentos' },
-  { value: 'COZINHA_COMUNITARIA', label: 'Cozinha Comunitária' },
-  { value: 'CENTRO_SOCIAL', label: 'Centro Social' },
-  { value: 'ONG', label: 'ONG' },
-  { value: 'CRECHE', label: 'Creche' },
-  { value: 'ASSOCIACAO_DE_MORADORES', label: 'Associação de Moradores' },
-  { value: 'ACAO_SOCIAL_RELIGIOSA', label: 'Ação Social Religiosa' },
-];
 
 // ========== MASK HELPERS ==========
 function maskCNPJ(value: string) {
@@ -129,9 +106,23 @@ export function RegisterForm() {
   const [phone, setPhone] = useState('');
   const [cnpj, setCnpj] = useState('');
   const [category, setCategory] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    const type = sessionStorage.getItem('registerType');
+    const savedCategory = sessionStorage.getItem('registerCategory');
+    if (type === 'DONOR' || type === 'NGO') {
+      setUserType(type);
+      sessionStorage.removeItem('registerType');
+    }
+    if (savedCategory) {
+      setCategory(savedCategory);
+      sessionStorage.removeItem('registerCategory');
+    }
+  }, []);
 
   const allValues = { name, email, password, confirmPassword, address, phone, cnpj, category };
 
@@ -145,6 +136,7 @@ export function RegisterForm() {
     cnpj: touched.cnpj ? validateField('cnpj', cnpj, allValues, userType) : '',
     category: touched.category ? validateField('category', category, allValues, userType) : '',
     location: touched.location && (lat === null || lng === null) ? 'Selecione no mapa' : '',
+    acceptedTerms: touched.acceptedTerms && !acceptedTerms ? 'Você precisa aceitar os termos' : '',
   };
 
   useEffect(() => {
@@ -204,9 +196,11 @@ export function RegisterForm() {
     const pool = isDonor ? donorCategories : ngoCategories;
     setCategory(pool[Math.floor(Math.random() * pool.length)].value);
 
+    setAcceptedTerms(true);
+
     setTouched({
       name: true, email: true, password: true, confirmPassword: true,
-      address: true, phone: true, cnpj: true, category: true, location: true,
+      address: true, phone: true, cnpj: true, category: true, location: true, acceptedTerms: true,
     });
   };
   // ===== END DEV-ONLY BLOCK =====
@@ -218,11 +212,11 @@ export function RegisterForm() {
     // Touch all fields
     setTouched({
       name: true, email: true, password: true, confirmPassword: true,
-      address: true, phone: true, cnpj: true, category: true, location: true,
+      address: true, phone: true, cnpj: true, category: true, location: true, acceptedTerms: true,
     });
 
     const allErrors = Object.entries(allValues).map(([k, v]) => validateField(k, v, allValues, userType));
-    const hasErrors = allErrors.some((err) => err !== '') || lat === null || lng === null;
+    const hasErrors = allErrors.some((err) => err !== '') || lat === null || lng === null || !acceptedTerms;
     if (hasErrors) return;
 
     setLoading(true);
@@ -487,6 +481,38 @@ export function RegisterForm() {
             </select>
             {errors.category && <p className="text-xs text-red-600 mt-1">{errors.category}</p>}
           </div>
+
+          {/* Terms / LGPD */}
+          <div className="flex items-start gap-3">
+            <input
+              id="acceptedTerms"
+              type="checkbox"
+              checked={acceptedTerms}
+              onChange={(e) => setAcceptedTerms(e.target.checked)}
+              onBlur={() => handleBlur('acceptedTerms')}
+              style={{ accentColor: isDonor ? '#ea580c' : '#4f46e5' }}
+              className={`mt-0.5 h-4 w-4 rounded border-slate-300 cursor-pointer ${errors.acceptedTerms ? 'border-red-400' : ''}`}
+            />
+            <label htmlFor="acceptedTerms" className="text-xs text-slate-600 leading-snug">
+              Li e aceito os{' '}
+              <a
+                href="/terms-and-conditions"
+                target="_blank"
+                className="text-green-600 hover:text-green-700 font-medium underline underline-offset-2"
+              >
+                Termos de Uso
+              </a>{' '}
+              e a{' '}
+              <a
+                href="/privacy-policy"
+                target="_blank"
+                className="text-green-600 hover:text-green-700 font-medium underline underline-offset-2"
+              >
+                Política de Privacidade (LGPD)
+              </a>.
+            </label>
+          </div>
+          {errors.acceptedTerms && <p className="text-xs text-red-600 -mt-3">{errors.acceptedTerms}</p>}
 
           <ErrorMessage message={error} />
 

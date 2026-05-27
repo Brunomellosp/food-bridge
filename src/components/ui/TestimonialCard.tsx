@@ -18,7 +18,7 @@ export function TestimonialCard({ quote, author, role, avatar, rating = 5, class
       onClick={() => setIsFlipped(!isFlipped)}
     >
       <div
-        className="relative w-full transition-transform duration-500"
+        className="relative w-full h-full transition-transform duration-500"
         style={{
           transformStyle: 'preserve-3d',
           transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0)',
@@ -26,7 +26,7 @@ export function TestimonialCard({ quote, author, role, avatar, rating = 5, class
       >
         {/* Front */}
         <div
-          className="absolute inset-0 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition-shadow"
+          className="absolute inset-0 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col"
           style={{ backfaceVisibility: 'hidden' }}
         >
           <div className="flex items-center gap-1 mb-4">
@@ -37,7 +37,7 @@ export function TestimonialCard({ quote, author, role, avatar, rating = 5, class
             ))}
           </div>
           <p className="text-sm text-slate-600 leading-relaxed mb-4">"{quote}"</p>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 mt-auto pt-4 border-t border-slate-100">
             <div className="w-10 h-10 rounded-full bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center text-white text-sm font-bold">
               {avatar}
             </div>

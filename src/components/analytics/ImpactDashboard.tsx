@@ -109,9 +109,8 @@ export function ImpactDashboard() {
   };
 
   return (
-    <div>
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-        <h2 className="font-display font-bold text-xl text-slate-900">Painel de Impacto ESG</h2>
+  <div className="px-6 py-6">
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-4 mb-6">
         <div className="flex gap-2">
           <button
             onClick={() => setShowReceipt(true)}

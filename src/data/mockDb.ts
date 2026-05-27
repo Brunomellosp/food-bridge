@@ -15,7 +15,7 @@ export interface User {
   joinedAt: string;
 }
 
-export type DonationStatus = 'AVAILABLE' | 'CLAIMED' | 'IN_TRANSIT' | 'DELIVERED';
+export type DonationStatus = 'AVAILABLE' | 'CLAIMING' | 'CLAIMED' | 'IN_TRANSIT' | 'DELIVERED';
 export type UrgencyLevel = 'LOW' | 'MEDIUM' | 'HIGH';
 export type FoodCategory =
   | 'Padaria & Confeitaria'

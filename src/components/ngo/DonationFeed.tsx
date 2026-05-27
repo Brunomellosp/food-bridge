@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useFoodBridgeStore } from '@/store/useFoodBridgeStore';
+import { useShallow } from 'zustand/react/shallow';
 import { haversine, formatDistance, estimateDriveTime } from '@/utils/haversine';
 import { StatusBadge, UrgencyBadge } from '@/components/shared/StatusBadge';
 import { MapPin, Clock, Users, Loader2, Map as MapIcon, Search, ChevronDown, ArrowUpDown } from 'lucide-react';
@@ -22,8 +23,8 @@ export function DonationFeed() {
   const donations = useFoodBridgeStore((s) => s.donations);
   const users = useFoodBridgeStore((s) => s.users);
   const claimDonation = useFoodBridgeStore((s) => s.claimDonation);
-  const claimingDonations = useFoodBridgeStore((s) =>
-    s.donations.filter((d) => d.status === 'CLAIMING').map((d) => d.id)
+  const claimingDonations = useFoodBridgeStore(
+    useShallow((s) => s.donations.filter((d) => d.status === 'CLAIMING').map((d) => d.id))
   );
 
   const [search, setSearch] = useState('');
@@ -89,9 +90,9 @@ export function DonationFeed() {
   }
 
   return (
-    <div>
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-        <h2 className="font-display font-bold text-xl text-slate-900">Doações Disponíveis</h2>
+  <div className="px-6 py-6">
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-4 mb-6">
+
       </div>
 
       {/* Filters */}

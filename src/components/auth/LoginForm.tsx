@@ -122,8 +122,13 @@ export function LoginForm() {
             />
           </div>
 
-          {/* Remember me */}
-          <RememberMe checked={rememberMe} onChange={setRememberMe} />
+          {/* Remember me + forgot password */}
+          <div className="flex items-center justify-between">
+            <RememberMe checked={rememberMe} onChange={setRememberMe} />
+            <a href="/forgot-password" className="text-xs text-green-600 hover:text-green-700 font-medium transition-colors">
+              Esqueceu a senha?
+            </a>
+          </div>
 
           {/* Error message */}
           <ErrorMessage message={error} />

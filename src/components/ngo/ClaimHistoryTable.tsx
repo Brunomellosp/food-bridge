@@ -20,9 +20,9 @@ export function ClaimHistoryTable() {
   const totalCO2 = kgToCO2(totalKg);
 
   return (
-    <div>
+    <div className="px-6 py-6">
       {/* Impact summary */}
-      <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl border border-green-200 p-4 mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-4 mb-6">
         <div className="flex flex-wrap items-center gap-4 text-sm">
           <span className="text-slate-600">
             <strong className="text-green-700 font-display font-bold text-lg">{totalKg}</strong> kg recebido
@@ -37,8 +37,6 @@ export function ClaimHistoryTable() {
           </span>
         </div>
       </div>
-
-      <h2 className="font-display font-bold text-xl text-slate-900 mb-6">Minhas Claims</h2>
 
       {ngoClaims.length === 0 ? (
         <div className="bg-white rounded-xl border border-slate-200 p-12 text-center shadow-sm">

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useFoodBridgeStore } from '@/store/useFoodBridgeStore';
+import { graphqlFetch } from '@/lib/graphql';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
 import { InventoryManager } from '@/components/donor/InventoryManager';
@@ -24,11 +25,25 @@ import {
 
 type ViewType = 'dashboard' | 'inventory' | 'feed' | 'claims' | 'map' | 'impact';
 
+const DASHBOARD_QUERY = `
+  query {
+    me { id name email role address lat lng phone cnpj category verified joinedAt }
+    donations { id donorId title description category weightKg quantity expiryDate status urgencyLevel claimedByNgoId claimedAt deliveredAt imageEmoji portionsEstimate createdAt }
+    myClaims { id donationId ngoId donorId claimedAt confirmedAt deliveredAt weightKg status }
+    users { id name email role address lat lng phone cnpj category verified joinedAt }
+  }
+`;
+
 export function DashboardLayout() {
   const currentUser = useFoodBridgeStore((s) => s.currentUser);
   const hasHydrated = useFoodBridgeStore((s) => s._hasHydrated);
+  const setCurrentUser = useFoodBridgeStore((s) => s.setCurrentUser);
+  const setDonations = useFoodBridgeStore((s) => s.setDonations);
+  const setClaims = useFoodBridgeStore((s) => s.setClaims);
+  const setUsers = useFoodBridgeStore((s) => s.setUsers);
   const [activeView, setActiveView] = useState<ViewType>('dashboard');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [dataLoading, setDataLoading] = useState(true);
 
   useEffect(() => {
     if (hasHydrated && !currentUser) {
@@ -36,8 +51,44 @@ export function DashboardLayout() {
     }
   }, [hasHydrated, currentUser]);
 
+  useEffect(() => {
+    if (!hasHydrated || !currentUser) return;
+
+    graphqlFetch<any>(DASHBOARD_QUERY)
+      .then((data) => {
+        setDonations(data.donations ?? []);
+        setClaims(data.myClaims ?? []);
+        setUsers(
+          (data.users ?? []).map((u: any) => ({
+            ...u,
+            avatar: u.name.split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase(),
+          }))
+        );
+        if (data.me) {
+          setCurrentUser({
+            ...currentUser,
+            ...data.me,
+            avatar: data.me.name.split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase(),
+          });
+        }
+      })
+      .catch(console.error)
+      .finally(() => setDataLoading(false));
+  }, [hasHydrated]);
+
   if (!hasHydrated) return null;
   if (!currentUser) return null;
+
+  if (dataLoading) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-10 h-10 border-4 border-green-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <p className="text-sm text-slate-500">Carregando dados...</p>
+        </div>
+      </div>
+    );
+  }
 
   const renderView = () => {
     switch (activeView) {

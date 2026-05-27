@@ -32,7 +32,7 @@ export function Sidebar({ activeView, onViewChange, mobileOpen, onMobileClose }:
     { id: 'inventory', label: 'Meu Inventário', icon: Package },
     { id: 'map', label: 'Mapa', icon: MapPin },
     { id: 'impact', label: 'Impacto ESG', icon: BarChart3 },
-    { id: 'notifications', label: 'Notificações', icon: Bell },
+    // { id: 'notifications', label: 'Notificações', icon: Bell },
   ];
 
   const ngoNav = [

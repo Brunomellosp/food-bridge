@@ -1,11 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
 import { useFoodBridgeStore } from '@/store/useFoodBridgeStore';
-import type { User } from '@/data/mockDb';
+import { donorCategories, ngoCategories } from '@/data/categories';
 import {
   ArrowRight, Leaf, Shield, Building2, CheckCircle,
   Menu, X, TrendingUp, MapPin,
   ChevronRight, Sparkles, Target, BarChart3,
   Heart, Globe, Zap, Star,
+  Users, Package, Receipt, Megaphone, Route, GitCommit, Bell,
+  Lock, EyeOff,
 } from 'lucide-react';
 import { Sparkles as SparklesEffect } from '@/components/ui/Sparkles';
 import { BentoGrid, BentoCard } from '@/components/ui/BentoGrid';
@@ -90,12 +92,7 @@ function renderFoodPreviewItem(item: FoodPreviewItem, index: number) {
 }
 
 export function AuthSimulator() {
-  const setCurrentUser = useFoodBridgeStore((s) => s.setCurrentUser);
-  const users = useFoodBridgeStore((s) => s.users);
   const donations = useFoodBridgeStore((s) => s.donations);
-
-  const donors = users.filter((u) => u.role === 'DONOR');
-  const ngos = users.filter((u) => u.role === 'NGO');
 
   const [selectedDonor, setSelectedDonor] = useState('');
   const [selectedNgo, setSelectedNgo] = useState('');
@@ -108,14 +105,6 @@ export function AuthSimulator() {
   const [baseTotal] = useState(() => Math.floor(Math.random() * 31) + 15);
 
   const displayTotal = baseTotal + addedWeight;
-
-  const handleLogin = (user: User) => {
-    setAnimating(true);
-    setTimeout(() => {
-      setCurrentUser(user);
-      window.location.href = '/dashboard';
-    }, 400);
-  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -405,49 +394,89 @@ export function AuthSimulator() {
             </p>
           </div>
           <BentoGrid>
-            <BentoCard colSpan={2}>
-              <div className="flex items-start justify-between">
-                <div>
-                  <div className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center mb-4">
-                    <MapPin className="w-6 h-6 text-blue-600" />
-                  </div>
-                  <h3 className="font-display font-bold text-lg text-slate-900 mb-2">Mapa Interativo</h3>
-                  <p className="text-sm text-slate-600 max-w-md">Visualize doadores e ONGs em tempo real com distâncias calculadas via Haversine e tempos de deslocamento estimados.</p>
-                </div>
-                <div className="hidden sm:block w-32 h-24 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 flex items-center justify-center">
-                  <Globe className="w-8 h-8 text-blue-400" />
-                </div>
+            <BentoCard>
+              <div className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center mb-4">
+                <MapPin className="w-6 h-6 text-blue-600" />
               </div>
+              <h3 className="font-display font-bold text-lg text-slate-900 mb-2">Mapa Interativo de Geolocalização</h3>
+              <p className="text-sm text-slate-600">Visualize doadores e ONGs no mapa com geolocalização precisa e filtros por categoria e distância.</p>
+            </BentoCard>
+            <BentoCard>
+              <div className="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center mb-4">
+                <Route className="w-6 h-6 text-amber-600" />
+              </div>
+              <h3 className="font-display font-bold text-lg text-slate-900 mb-2">Cálculo de Distância e Otimização de Rotas</h3>
+              <p className="text-sm text-slate-600">Cálculo automático de distâncias via Haversine e sugestão de rotas otimizadas para coleta.</p>
+            </BentoCard>
+            <BentoCard>
+              <div className="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center mb-4">
+                <Users className="w-6 h-6 text-indigo-600" />
+              </div>
+              <h3 className="font-display font-bold text-lg text-slate-900 mb-2">Controle de Acesso Baseado em Funções (RBAC)</h3>
+              <p className="text-sm text-slate-600">Perfis granulares para doadores, ONGs e administradores com acesso seguro e controlado.</p>
+            </BentoCard>
+            <BentoCard>
+              <div className="w-12 h-12 rounded-xl bg-orange-50 flex items-center justify-center mb-4">
+                <Package className="w-6 h-6 text-orange-600" />
+              </div>
+              <h3 className="font-display font-bold text-lg text-slate-900 mb-2">Gestão de Inventário de Excedentes</h3>
+              <p className="text-sm text-slate-600">Cadastre e acompanhe excedentes alimentares com controle de validade, peso e categoria.</p>
+            </BentoCard>
+            <BentoCard>
+              <div className="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center mb-4">
+                <Receipt className="w-6 h-6 text-emerald-600" />
+              </div>
+              <h3 className="font-display font-bold text-lg text-slate-900 mb-2">Geração Automatizada de CSR e Recibos Fiscais</h3>
+              <p className="text-sm text-slate-600">Documentos fiscais e relatórios de responsabilidade social gerados automaticamente.</p>
+            </BentoCard>
+            <BentoCard>
+              <div className="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center mb-4">
+                <Zap className="w-6 h-6 text-purple-600" />
+              </div>
+              <h3 className="font-display font-bold text-lg text-slate-900 mb-2">Motor de Reivindicação de Doações em Tempo Real</h3>
+              <p className="text-sm text-slate-600">Sistema de claims com reserva otimista e matching inteligente entre doadores e ONGs.</p>
+            </BentoCard>
+            <BentoCard>
+              <div className="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center mb-4">
+                <Megaphone className="w-6 h-6 text-red-600" />
+              </div>
+              <h3 className="font-display font-bold text-lg text-slate-900 mb-2">Broadcast de Necessidades Urgentes</h3>
+              <p className="text-sm text-slate-600">Comunique necessidades urgentes para a rede com notificações prioritárias e geolocalização.</p>
+            </BentoCard>
+            <BentoCard>
+              <div className="w-12 h-12 rounded-xl bg-teal-50 flex items-center justify-center mb-4">
+                <GitCommit className="w-6 h-6 text-teal-600" />
+              </div>
+              <h3 className="font-display font-bold text-lg text-slate-900 mb-2">Rastreabilidade do Ciclo de Vida da Doação</h3>
+              <p className="text-sm text-slate-600">Acompanhe cada doação do cadastro à entrega com histórico completo e status em tempo real.</p>
+            </BentoCard>
+            <BentoCard>
+              <div className="w-12 h-12 rounded-xl bg-rose-50 flex items-center justify-center mb-4">
+                <Bell className="w-6 h-6 text-rose-600" />
+              </div>
+              <h3 className="font-display font-bold text-lg text-slate-900 mb-2">Alertas Transacionais Instantâneos</h3>
+              <p className="text-sm text-slate-600">Notificações por email e push para cada etapa — reserva, coleta e entrega confirmada.</p>
             </BentoCard>
             <BentoCard>
               <div className="w-12 h-12 rounded-xl bg-green-50 flex items-center justify-center mb-4">
                 <BarChart3 className="w-6 h-6 text-green-600" />
               </div>
-              <h3 className="font-display font-bold text-lg text-slate-900 mb-2">Dashboard ESG</h3>
-              <p className="text-sm text-slate-600">Métricas de impacto com gráficos Recharts e relatórios CSR automáticos.</p>
+              <h3 className="font-display font-bold text-lg text-slate-900 mb-2">Painel de Análise de Impacto ESG</h3>
+              <p className="text-sm text-slate-600">Dashboard completo com métricas de impacto ambiental e social para relatórios e auditorias.</p>
             </BentoCard>
             <BentoCard>
-              <div className="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center mb-4">
-                <Zap className="w-6 h-6 text-red-600" />
+              <div className="w-12 h-12 rounded-xl bg-cyan-50 flex items-center justify-center mb-4">
+                <Lock className="w-6 h-6 text-cyan-600" />
               </div>
-              <h3 className="font-display font-bold text-lg text-slate-900 mb-2">Alertas de Urgência</h3>
-              <p className="text-sm text-slate-600">Notificações em tempo real para itens próximos do vencimento com ticker animado.</p>
+              <h3 className="font-display font-bold text-lg text-slate-900 mb-2">Segurança de Dados</h3>
+              <p className="text-sm text-slate-600">Proteção robusta de dados com criptografia e protocolos de segurança empresarial.</p>
             </BentoCard>
-            <BentoCard colSpan={2}>
-              <div className="flex items-start justify-between">
-                <div>
-                  <div className="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center mb-4">
-                    <Target className="w-6 h-6 text-indigo-600" />
-                  </div>
-                  <h3 className="font-display font-bold text-lg text-slate-900 mb-2">Gestão Completa de Claims</h3>
-                  <p className="text-sm text-slate-600 max-w-md">Fluxo completo de reivindicação com lock otimista, confirmação de retirada e entrega com cálculo automático de impacto.</p>
-                </div>
-                <div className="hidden sm:flex gap-2">
-                  {['CLAIMED', 'TRANSIT', 'DELIVERED'].map((s, i) => (
-                    <Badge key={s} variant={['info', 'warning', 'success'][i] as 'info' | 'warning' | 'success'} size="sm">{s}</Badge>
-                  ))}
-                </div>
+            <BentoCard>
+              <div className="w-12 h-12 rounded-xl bg-sky-50 flex items-center justify-center mb-4">
+                <EyeOff className="w-6 h-6 text-sky-600" />
               </div>
+              <h3 className="font-display font-bold text-lg text-slate-900 mb-2">Privacidade Avançada</h3>
+              <p className="text-sm text-slate-600">Controle granular sobre quem vê suas informações, em conformidade com a LGPD.</p>
             </BentoCard>
           </BentoGrid>
         </div>
@@ -517,17 +546,21 @@ export function AuthSimulator() {
                   value={selectedDonor}
                   onChange={(e) => setSelectedDonor(e.target.value)}
                   className="w-full rounded-xl border border-slate-200 p-3 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent bg-white appearance-none cursor-pointer"
-                  aria-label="Selecionar doador"
+                  aria-label="Selecionar categoria do doador"
                 >
-                  <option value="">Selecione um doador...</option>
-                  {donors.map((d) => (
-                    <option key={d.id} value={d.id}>{d.name}</option>
+                  <option value="">Selecione uma categoria...</option>
+                  {donorCategories.map((c) => (
+                    <option key={c.value} value={c.value}>{c.label}</option>
                   ))}
                 </select>
                 <AuthButton
                   variant="donor"
                   size="lg"
-                  onClick={() => window.location.href = '/register'}
+                  onClick={() => {
+                    sessionStorage.setItem('registerType', 'DONOR');
+                    sessionStorage.setItem('registerCategory', selectedDonor);
+                    window.location.href = '/register';
+                  }}
                   disabled={!selectedDonor || animating}
                   rippleColor="rgba(255,255,255,0.3)"
                   className="w-full flex items-center justify-center gap-2"
@@ -567,17 +600,21 @@ export function AuthSimulator() {
                   value={selectedNgo}
                   onChange={(e) => setSelectedNgo(e.target.value)}
                   className="w-full rounded-xl border border-slate-200 p-3 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent bg-white appearance-none cursor-pointer"
-                  aria-label="Selecionar ONG"
+                  aria-label="Selecionar categoria da ONG"
                 >
-                  <option value="">Selecione uma ONG...</option>
-                  {ngos.map((n) => (
-                    <option key={n.id} value={n.id}>{n.name}</option>
+                  <option value="">Selecione uma categoria...</option>
+                  {ngoCategories.map((c) => (
+                    <option key={c.value} value={c.value}>{c.label}</option>
                   ))}
                 </select>
                 <AuthButton
                   variant="ngo"
                   size="lg"
-                  onClick={() => window.location.href = '/register'}
+                  onClick={() => {
+                    sessionStorage.setItem('registerType', 'NGO');
+                    sessionStorage.setItem('registerCategory', selectedNgo);
+                    window.location.href = '/register';
+                  }}
                   disabled={!selectedNgo || animating}
                   rippleColor="rgba(255,255,255,0.3)"
                   className="w-full flex items-center justify-center gap-2"

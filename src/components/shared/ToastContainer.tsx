@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useFoodBridgeStore } from '@/store/useFoodBridgeStore';
 import type { Toast } from '@/data/mockDb';
 import { X, CheckCircle, AlertCircle, AlertTriangle, Info } from 'lucide-react';
@@ -60,11 +60,16 @@ export function ToastContainer() {
 
 function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }) {
   const Icon = iconMap[toast.type];
+  const dismissRef = useRef(onDismiss);
 
   useEffect(() => {
-    const timer = setTimeout(onDismiss, toast.duration || 4000);
+    dismissRef.current = onDismiss;
+  }, [onDismiss]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => dismissRef.current(), toast.duration || 4000);
     return () => clearTimeout(timer);
-  }, [toast.duration, onDismiss]);
+  }, [toast.duration]);
 
   return (
     <div

@@ -39,9 +39,8 @@ export function InventoryManager() {
   });
 
   return (
-    <div>
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-        <h2 className="font-display font-bold text-xl text-slate-900">Meu Inventário de Excedentes</h2>
+    <div className="px-6 py-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-4 mb-6">
         <button
           onClick={() => setShowModal(true)}
           className="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold text-sm transition-colors"
